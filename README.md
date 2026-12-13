@@ -101,7 +101,7 @@ All fields are optional; the values shown are the defaults. Paths are relative t
 | `timezone` | `hugo-draft`, `hugo-publish`, `hugo-pick-image` | IANA timezone for draft filenames, publish dates, note titles, and image year/month folders |
 | `postsDir` | `hugo-publish`, `hugo-extract-tags` | Where published posts go, and where tags/categories are read from |
 | `draftsDir` | `hugo-draft`, `hugo-publish` | Where drafts are created; `hugo-publish` only accepts files inside it |
-| `notesDir` | `hugo-publish` | Where short posts are published as notes |
+| `notesDir` | `hugo-publish` | Where short posts are published as notes. Set to `""` to turn notes off and publish every draft as a post |
 | `booksDir` | `hugo-import-books` | Where book files are written |
 | `imagesDir` | `hugo-pick-image` | Where images are filed. A leading `assets/` is dropped from the URL path |
 | `coversDir` | `hugo-import-books` | Where downloaded cover art is saved (with `--covers`) |
@@ -204,7 +204,7 @@ hugo-publish content/drafts/my-post.md now
 hugo-publish content/drafts/my-post.md later 2026-06-01
 ```
 
-**Posts or notes:** a draft is published as a **note** when it has fewer than 350 words *and* either no categories or only the `Personal` category. Everything else is a **post**.
+**Posts or notes:** a draft is published as a **note** when it has fewer than 350 words *and* either no categories or only the `Personal` category. Everything else is a **post**. If your site has no notes section, set `notesDir` to `""` in `.hugo-tools.json`: every draft is then published as a post and must meet the post requirements below. Removing the `content/notes` folder alone doesn't turn notes off, because `hugo-publish` creates the folder when it publishes a note.
 
 **What it does:**
 
@@ -218,7 +218,7 @@ hugo-publish content/drafts/my-post.md later 2026-06-01
 **A post won't publish without** (the draft is left untouched and the error explains why):
 
 - a `title:`
-- at least one category. A long draft with no categories is rejected rather than turned into a note.
+- at least one category. A long draft with no categories is rejected rather than turned into a note. With notes turned off, a short draft with no categories is rejected too.
 - at least one tag
 
 It also refuses to overwrite an existing file at the destination path.

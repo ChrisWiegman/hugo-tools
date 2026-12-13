@@ -445,6 +445,57 @@ test('processContent: handles draft with no frontmatter as note', () => {
 	assert.equal(typeDir, 'notes');
 });
 
+test('extractListValues: empty placeholder list does not pick up the next key\'s items', () => {
+	assert.deepEqual(extractListValues('categories:\n  -\ntags:\n  - Life\n', 'categories'), []);
+});
+
+test('processContent: short draft with tags but placeholder categories → note', () => {
+	const text = makeDraft({ tags: ['Life'], body: words(10) });
+	const { typeDir } = processContent(text, 'now', 'a-note', NOW_STAMP, '', DRAFT_PATH);
+
+	assert.equal(typeDir, 'notes');
+});
+
+// ---------------------------------------------------------------------------
+// processContent — notes turned off
+// ---------------------------------------------------------------------------
+
+const NOTES_OFF = { notes: false };
+
+test('processContent: notes off — short personal draft → post', () => {
+	const text = makeDraft({ title: 'Short Personal', categories: ['Personal'], tags: ['Life'], body: words(10) });
+	const { typeDir, updated } = processContent(text, 'now', 'short-personal', NOW_STAMP, '', DRAFT_PATH, NOTES_OFF);
+
+	assert.equal(typeDir, 'posts');
+	assert.match(updated, /^categories:\n {2}- Personal$/m);
+	assert.match(updated, /^description: ""$/m);
+});
+
+test('processContent: notes off — short draft with no categories throws category error', () => {
+	const text = makeDraft({ title: 'Short', tags: ['Life'], body: words(10) });
+
+	assert.throws(
+		() => processContent(text, 'now', 'short', NOW_STAMP, '', DRAFT_PATH, NOTES_OFF),
+		/must have at least one category/,
+	);
+});
+
+test('processContent: notes off — untitled short draft gets no date title', () => {
+	const text = makeDraft({ categories: ['Personal'], tags: ['Life'], body: words(10) });
+
+	assert.throws(
+		() => processContent(text, 'now', 'untitled', NOW_STAMP, '', DRAFT_PATH, NOTES_OFF),
+		/must have a title/,
+	);
+});
+
+test('processContent: notes explicitly on behaves like the default', () => {
+	const text = makeDraft({ body: words(10) });
+	const { typeDir } = processContent(text, 'now', 'a-note', NOW_STAMP, '', DRAFT_PATH, { notes: true });
+
+	assert.equal(typeDir, 'notes');
+});
+
 // ---------------------------------------------------------------------------
 // processContent — error cases
 // ---------------------------------------------------------------------------

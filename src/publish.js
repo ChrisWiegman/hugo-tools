@@ -199,7 +199,8 @@ function stripQuotes(val) {
 
 function extractListValues(fm, key) {
 	const ek = escapeRegex(key);
-	const blockMatch = fm.match(new RegExp(`^${ek}\\s*:\\s*\\n((?:\\s*-\\s*.*\\n)+)`, 'm'));
+	// [ \t] rather than \s so an empty list can't run on into the next key's items.
+	const blockMatch = fm.match(new RegExp(`^${ek}[ \\t]*:[ \\t]*\\r?\\n((?:[ \\t]*-[ \\t]*.*\\n)+)`, 'm'));
 
 	if (blockMatch) {
 		return blockMatch[1].split('\n')
@@ -272,7 +273,11 @@ function formatChicagoTime(isoStr) {
 
 // --- Content processing ---
 
-function processContent(text, mode, baseName, dateStamp, publishStamp, draftPath) {
+/**
+ * Pass `{ notes: false }` to turn off note detection: every draft is then
+ * published as a post and must meet the post requirements.
+ */
+function processContent(text, mode, baseName, dateStamp, publishStamp, draftPath, { notes = true } = {}) {
 	let { fm, body, had } = splitFrontMatter(text); // eslint-disable-line prefer-const
 
 	if (!had) {
@@ -285,7 +290,7 @@ function processContent(text, mode, baseName, dateStamp, publishStamp, draftPath
 	const wordCount = trimmedBody ? trimmedBody.split(/\s+/).length : 0;
 	const hasAnyCategory = extractListValues(fm, 'category').length > 0 ||
     extractListValues(fm, 'categories').length > 0;
-	const isNote = (hasCategory(fm, 'personal') || !hasAnyCategory) && wordCount < 350;
+	const isNote = notes && (hasCategory(fm, 'personal') || !hasAnyCategory) && wordCount < 350;
 
 	fm = removeKey(fm, 'publishDate');
 
@@ -338,6 +343,10 @@ function processContent(text, mode, baseName, dateStamp, publishStamp, draftPath
 
 	if (!isNote) {
 		if (!hasAnyCategory) {
+			if (!notes) {
+				throw new Error('Error: post must have at least one category before publishing');
+			}
+
 			throw new Error(`Error: post has ${wordCount} words — notes must be under 350 words. Add categories and tags to publish as a post instead.`);
 		}
 
@@ -451,7 +460,7 @@ async function main() {
 
 	try {
 		({ slug, typeDir, updated } = processContent(
-			text, mode, baseName, dateStamp, publishStamp, draftPath,
+			text, mode, baseName, dateStamp, publishStamp, draftPath, { notes: Boolean(config.notesDir) },
 		));
 	} catch (err) {
 		console.error(err.message);
