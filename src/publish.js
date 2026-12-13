@@ -460,7 +460,13 @@ async function main() {
 
 	try {
 		({ slug, typeDir, updated } = processContent(
-			text, mode, baseName, dateStamp, publishStamp, draftPath, { notes: Boolean(config.notesDir) },
+			text,
+			mode,
+			baseName,
+			dateStamp,
+			publishStamp,
+			draftPath,
+			{ notes: Boolean(config.notesDir) },
 		));
 	} catch (err) {
 		console.error(err.message);

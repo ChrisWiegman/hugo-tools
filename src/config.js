@@ -27,8 +27,14 @@ try {
 }
 
 const HUGO_CONFIGS = [
-	'hugo.toml', 'hugo.yaml', 'hugo.yml', 'hugo.json',
-	'config.toml', 'config.yaml', 'config.yml', 'config.json',
+	'hugo.toml',
+	'hugo.yaml',
+	'hugo.yml',
+	'hugo.json',
+	'config.toml',
+	'config.yaml',
+	'config.yml',
+	'config.json',
 	'config',
 ];
 
