@@ -1,3 +1,0 @@
-kind: Features
-body: 'publish can now turn notes off: set notesDir to "" in .hugo-tools.json and every draft is published as a post, so short drafts need a title, a category and a tag like any other post.'
-time: 2026-12-13T08:45:46.042624-06:00

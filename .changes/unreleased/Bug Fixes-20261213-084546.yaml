@@ -1,3 +1,0 @@
-kind: Bug Fixes
-body: 'Fixed publish reading the next front matter key''s items as categories when categories: was an empty placeholder, which let a short draft with tags but no categories publish as a post with no categories instead of a note.'
-time: 2026-12-13T08:45:46.245625-06:00
