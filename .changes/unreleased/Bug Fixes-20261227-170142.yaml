@@ -1,0 +1,3 @@
+kind: Bug Fixes
+body: extract-tags no longer rewrites tags-categories.json with a new timestamp when no tags, categories or counts changed, and now orders equally used tags by name, so scheduled runs only commit real changes.
+time: 2026-12-27T17:01:42.812184-06:00

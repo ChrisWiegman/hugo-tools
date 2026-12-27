@@ -92,11 +92,38 @@ function findMarkdownFiles(dir) {
 }
 
 /**
+ * Names sorted by usage count (most used first). Ties are broken by name so the
+ * order doesn't depend on the order the filesystem lists the posts in.
+ */
+function sortByCount(counts) {
+	return Object.keys(counts).sort((a, b) => counts[b] - counts[a] || (a < b ? -1 : 1));
+}
+
+function orderCounts(counts, names) {
+	return Object.fromEntries(names.map((name) => [name, counts[name]]));
+}
+
+/**
+ * Carry over generatedAt from the previous output when nothing else changed, so
+ * re-running on unchanged posts leaves the file byte-for-byte identical.
+ */
+function keepTimestampIfUnchanged(data, previousJson) {
+	try {
+		const { generatedAt } = JSON.parse(previousJson).stats;
+		const candidate = { ...data, stats: { ...data.stats, generatedAt } };
+
+		if (generatedAt && JSON.stringify(candidate, null, 2) === previousJson.trimEnd()) return candidate;
+	} catch {
+		// No usable previous output
+	}
+
+	return data;
+}
+
+/**
  * Main extraction logic
  */
 function extractTagsAndCategories() {
-	const categories = new Set();
-	const tags = new Set();
 	const categoryCount = {};
 	const tagCount = {};
 
@@ -118,7 +145,6 @@ function extractTagsAndCategories() {
 		const fileCategories = parseListItems(frontmatter, 'categories');
 
 		for (const cat of fileCategories) {
-			categories.add(cat);
 			categoryCount[cat] = (categoryCount[cat] || 0) + 1;
 		}
 
@@ -126,28 +152,21 @@ function extractTagsAndCategories() {
 		const fileTags = parseListItems(frontmatter, 'tags');
 
 		for (const tag of fileTags) {
-			tags.add(tag);
 			tagCount[tag] = (tagCount[tag] || 0) + 1;
 		}
 	}
 
-	// Sort by usage count (most used first)
-	const sortedCategories = Array.from(categories).sort((a, b) => {
-		return (categoryCount[b] || 0) - (categoryCount[a] || 0);
-	});
-
-	const sortedTags = Array.from(tags).sort((a, b) => {
-		return (tagCount[b] || 0) - (tagCount[a] || 0);
-	});
+	const sortedCategories = sortByCount(categoryCount);
+	const sortedTags = sortByCount(tagCount);
 
 	return {
 		categories: sortedCategories,
 		tags: sortedTags,
 		stats: {
-			categoryCount,
-			tagCount,
-			totalCategories: categories.size,
-			totalTags: tags.size,
+			categoryCount: orderCounts(categoryCount, sortedCategories),
+			tagCount: orderCounts(tagCount, sortedTags),
+			totalCategories: sortedCategories.length,
+			totalTags: sortedTags.length,
 			totalFiles: files.length,
 			generatedAt: new Date().toISOString(),
 		},
@@ -230,7 +249,8 @@ function main() {
 
 	console.log('Extracting tags and categories from published posts...');
 
-	const data = extractTagsAndCategories();
+	const previous = fs.existsSync(OUTPUT_FILE) ? fs.readFileSync(OUTPUT_FILE, 'utf8') : '';
+	const data = keepTimestampIfUnchanged(extractTagsAndCategories(), previous);
 
 	// Ensure .vscode directory exists
 	const vscodePath = path.dirname(OUTPUT_FILE);
@@ -268,4 +288,4 @@ if (require.main === module) {
 	main();
 }
 
-module.exports = { extractFrontmatter, parseListItems, generatePrefixes, findMarkdownFiles, main };
+module.exports = { extractFrontmatter, parseListItems, generatePrefixes, findMarkdownFiles, sortByCount, keepTimestampIfUnchanged, main };

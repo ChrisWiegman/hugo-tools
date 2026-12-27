@@ -236,7 +236,7 @@ Scans every Markdown file under your `postsDir` and writes two files to your `vs
 hugo-extract-tags
 ```
 
-It reads YAML front matter (LF or CRLF line endings) with lists written as blocks (`tags:` followed by `- item` lines), inline (`tags: [a, b]`), or as a single value (`categories: Tech`). Run it periodically to keep the lists fresh. `hugo-vscode` runs it for you on first setup.
+It reads YAML front matter (LF or CRLF line endings) with lists written as blocks (`tags:` followed by `- item` lines), inline (`tags: [a, b]`), or as a single value (`categories: Tech`). Run it periodically to keep the lists fresh; if no tags, categories or counts changed, the files are left as they were, so a scheduled run has nothing to commit. `hugo-vscode` runs it for you on first setup.
 
 Each snippet's trigger is the lowercased name, plus a joined-up form for multi-word names (`Open Source` → `opensource`). A few common names also get short forms (`Technology` → `tech`, `WordPress` → `wp`, `Open Source` → `oss`, ...); that map is in [src/extract-tags.js](src/extract-tags.js). Edits made there inside `node_modules` are lost when you update the package.
 

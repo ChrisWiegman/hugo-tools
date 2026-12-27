@@ -6,7 +6,14 @@ import os from 'node:os';
 import path from 'node:path';
 
 const require = createRequire(import.meta.url);
-const { extractFrontmatter, parseListItems, generatePrefixes, findMarkdownFiles } = require('./extract-tags.js');
+const {
+	extractFrontmatter,
+	parseListItems,
+	generatePrefixes,
+	findMarkdownFiles,
+	sortByCount,
+	keepTimestampIfUnchanged,
+} = require('./extract-tags.js');
 
 // ---------------------------------------------------------------------------
 // extractFrontmatter
@@ -183,4 +190,19 @@ test('findMarkdownFiles: finds nested markdown files only', () => {
 
 	assert.deepEqual(found, [path.join('2026', 'a.md'), 'b.md']);
 	fs.rmSync(dir, { recursive: true });
+});
+
+test('sortByCount: sorts by count, then by name regardless of insertion order', () => {
+	assert.deepEqual(sortByCount({ c: 1, b: 2, a: 1 }), ['b', 'a', 'c']);
+	assert.deepEqual(sortByCount({ a: 1, b: 2, c: 1 }), ['b', 'a', 'c']);
+});
+
+test('keepTimestampIfUnchanged: reuses the old timestamp only when nothing else changed', () => {
+	const make = (tags, generatedAt) => ({ tags, stats: { totalFiles: 1, generatedAt } });
+	const previous = JSON.stringify(make(['a'], 'old'), null, 2);
+
+	assert.equal(keepTimestampIfUnchanged(make(['a'], 'new'), previous).stats.generatedAt, 'old');
+	assert.equal(keepTimestampIfUnchanged(make(['a', 'b'], 'new'), previous).stats.generatedAt, 'new');
+	assert.equal(keepTimestampIfUnchanged(make(['a'], 'new'), '').stats.generatedAt, 'new');
+	assert.equal(keepTimestampIfUnchanged(make(['a'], 'new'), '{bad').stats.generatedAt, 'new');
 });
