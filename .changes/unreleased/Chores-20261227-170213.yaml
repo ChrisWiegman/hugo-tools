@@ -1,0 +1,3 @@
+kind: Chores
+body: Stop shipping test files in the npm package, cutting its unpacked size by about half.
+time: 2026-12-27T17:02:13.017718-06:00

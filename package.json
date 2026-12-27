@@ -27,6 +27,7 @@
   },
   "files": [
     "src/",
+    "!src/*.test.mjs",
     "CHANGELOG.md"
   ],
   "bin": {
