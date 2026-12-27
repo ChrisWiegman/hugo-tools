@@ -666,3 +666,10 @@ test('isDraftPath: requires a .md file under the drafts directory', () => {
 	assert.equal(isDraftPath('content/drafts-old/a.md', 'content/drafts'), false);
 	assert.equal(isDraftPath('../content/drafts/a.md', 'content/drafts'), false);
 });
+
+test('processContent: keeps $ sequences in titles intact', () => {
+	const title = 'Making $$ with $& and $\' in titles';
+	const { updated } = processContent(makeDraft({ title, categories: ['Technology'], tags: ['a'] }), 'now', 'x', '2026-01-01T00:00:00-06:00', '', 'x');
+
+	assert.ok(updated.includes(`title: "${title}"\n`), updated);
+});

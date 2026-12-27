@@ -122,7 +122,8 @@ function ensureLine(fm, key, value) {
 	const line = `${key}: ${value}`;
 
 	if (new RegExp(`^${ek}\\s*:.*$`, 'm').test(fm)) {
-		return fm.replace(new RegExp(`^${ek}\\s*:.*$`, 'gm'), line);
+		// Replacement function, because $ sequences in a string replacement are special.
+		return fm.replace(new RegExp(`^${ek}\\s*:.*$`, 'gm'), () => line);
 	}
 
 	return fm.trimEnd() + (fm.trim() ? '\n' : '') + line + '\n';
