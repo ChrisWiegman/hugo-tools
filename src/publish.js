@@ -129,8 +129,9 @@ function ensureLine(fm, key, value) {
 	return fm.trimEnd() + (fm.trim() ? '\n' : '') + line + '\n';
 }
 
+// [ \t] rather than \s so an empty key can't run on into the next line.
 function getScalarValue(fm, key) {
-	const m = fm.match(new RegExp(`^${escapeRegex(key)}\\s*:\\s*(.*?)\\s*$`, 'm'));
+	const m = fm.match(new RegExp(`^${escapeRegex(key)}[ \\t]*:[ \\t]*(.*?)[ \\t]*$`, 'm'));
 
 	return m ? m[1].trim() : null;
 }
@@ -152,7 +153,7 @@ function ensurePlaceholderList(fm, key) {
 }
 
 function parseTitleFromFm(fm) {
-	const m = fm.match(/^title\s*:\s*(.+)/m);
+	const m = fm.match(/^title[ \t]*:[ \t]*(.+)/m);
 
 	if (!m) return null;
 

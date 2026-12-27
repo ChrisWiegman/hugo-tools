@@ -673,3 +673,18 @@ test('processContent: keeps $ sequences in titles intact', () => {
 
 	assert.ok(updated.includes(`title: "${title}"\n`), updated);
 });
+
+test('getScalarValue: an empty key does not read the next line', () => {
+	assert.equal(getScalarValue('date:\ndraft: true\n', 'date'), '');
+});
+
+test('parseTitleFromFm: an empty title does not read the next line', () => {
+	assert.equal(parseTitleFromFm('title:\ndescription: "d"\n'), null);
+});
+
+test('processContent: notes off — bare categories: key throws category error', () => {
+	assert.throws(
+		() => processContent('---\ntitle: "x"\ncategories:\ntags:\n  - a\n---\n\nbody\n', 'now', 'x', '2026-01-01T00:00:00-06:00', '', 'x', { notes: false }),
+		/at least one category/,
+	);
+});
