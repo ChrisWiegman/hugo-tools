@@ -158,6 +158,11 @@ if (require.main === module) {
 		process.exit(1);
 	}
 
+	if (contentFile && !fs.existsSync(contentFile)) {
+		console.error(`Content file not found: ${contentFile}`);
+		process.exit(1);
+	}
+
 	const ext = path.extname(imageFile).toLowerCase();
 
 	if (!IMAGE_EXTS.has(ext)) {
@@ -192,11 +197,6 @@ if (require.main === module) {
 		}
 
 		process.exit(0);
-	}
-
-	if (!fs.existsSync(contentFile)) {
-		console.error(`Content file not found: ${contentFile}`);
-		process.exit(1);
 	}
 
 	const original = fs.readFileSync(contentFile, 'utf8');

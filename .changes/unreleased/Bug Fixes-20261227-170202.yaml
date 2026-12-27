@@ -1,0 +1,3 @@
+kind: Bug Fixes
+body: pick-image now checks that the content file exists before moving the image, so a mistyped path no longer leaves the image moved but not inserted.
+time: 2026-12-27T17:02:02.800517-06:00

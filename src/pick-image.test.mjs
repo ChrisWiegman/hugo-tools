@@ -4,9 +4,12 @@ import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
 const { urlFromImagesDir, appendMarkdown, insertImage, copyToClipboard, yearMonthIn, moveFile } = require('./pick-image.js');
+const SCRIPT = fileURLToPath(new URL('./pick-image.js', import.meta.url));
 
 // ---------------------------------------------------------------------------
 // urlFromImagesDir
@@ -260,4 +263,31 @@ test('moveFile: rethrows other errors', () => {
 	};
 
 	assert.throws(() => moveFile('a', 'b', failing), /denied/);
+});
+
+function runPickImage(root, ...args) {
+	return spawnSync(process.execPath, [SCRIPT, ...args], { cwd: root, encoding: 'utf8' });
+}
+
+function makeSite() {
+	const root = fs.mkdtempSync(path.join(os.tmpdir(), 'pick-image-cli-'));
+
+	fs.writeFileSync(path.join(root, 'hugo.toml'), '');
+	fs.writeFileSync(path.join(root, 'photo one.jpg'), 'img');
+	fs.writeFileSync(path.join(root, 'post.md'), '---\nimages:\n  -\n---\n');
+	return root;
+}
+
+test('pick-image: a missing content file leaves the image where it was', () => {
+	const root = makeSite();
+
+	try {
+		const result = runPickImage(root, 'photo one.jpg', 'nope.md');
+
+		assert.equal(result.status, 1);
+		assert.match(result.stderr, /Content file not found/);
+		assert.ok(fs.existsSync(path.join(root, 'photo one.jpg')));
+	} finally {
+		fs.rmSync(root, { recursive: true, force: true });
+	}
 });
