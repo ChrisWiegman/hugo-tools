@@ -52,6 +52,14 @@ jobs:
           cache: npm
           cache-dependency-path: package-lock.json
 
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint and test
+        run: |
+            npm run lint
+            npm test
+
       - name: Publish to npm
         run: npm publish --provenance
 
