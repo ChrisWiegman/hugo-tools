@@ -1,0 +1,3 @@
+kind: Bug Fixes
+body: Fixed publish not recognizing categories and tags in drafts with CRLF line endings; the line endings are now kept.
+time: 2026-12-27T17:00:59.657179-06:00

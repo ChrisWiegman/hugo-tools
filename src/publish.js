@@ -281,6 +281,10 @@ function formatChicagoTime(isoStr) {
  * published as a post and must meet the post requirements.
  */
 function processContent(text, mode, baseName, dateStamp, publishStamp, draftPath, { notes = true } = {}) {
+	const crlf = text.includes('\r\n');
+
+	if (crlf) text = text.replace(/\r\n/g, '\n');
+
 	let { fm, body, had } = splitFrontMatter(text); // eslint-disable-line prefer-const
 
 	if (!had) {
@@ -365,7 +369,11 @@ function processContent(text, mode, baseName, dateStamp, publishStamp, draftPath
 	fm = fm.trimEnd() + '\n';
 	const updated = `---\n${fm}---\n\n${body.trimStart()}`;
 
-	return { slug, typeDir: isNote ? 'notes' : 'posts', updated };
+	return {
+		slug,
+		typeDir: isNote ? 'notes' : 'posts',
+		updated: crlf ? updated.replace(/\n/g, '\r\n') : updated,
+	};
 }
 
 // --- Draft path handling ---

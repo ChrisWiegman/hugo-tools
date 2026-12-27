@@ -704,3 +704,11 @@ test('processContent: publishes inline and scalar categories and tags unchanged'
 		assert.ok(updated.includes(`categories: ${categories}\ntags: ${tags}\n`));
 	}
 });
+
+test('processContent: publishes CRLF drafts and keeps their line endings', () => {
+	const draft = '---\ntitle: "x"\ncategories:\n  - Technology\ntags:\n  - a\n---\n\nbody\n';
+	const args = ['now', 'x', '2026-01-01T00:00:00-06:00', '', 'x', { notes: false }];
+	const { updated } = processContent(draft.replace(/\n/g, '\r\n'), ...args);
+
+	assert.equal(updated, processContent(draft, ...args).updated.replace(/\n/g, '\r\n'));
+});
