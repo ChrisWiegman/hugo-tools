@@ -300,3 +300,8 @@ test('unquotePath: strips quotes and spaces left by dragging a file into a termi
 	assert.equal(unquotePath('/a/b.jpg ', missing), '/a/b.jpg');
 	assert.equal(unquotePath('\'odd\'', () => true), '\'odd\'');
 });
+
+test('appendMarkdown: wraps paths containing spaces or parentheses', () => {
+	assert.equal(appendMarkdown('Body', '/images/photo one.jpg'), 'Body\n\n![](</images/photo one.jpg>)\n');
+	assert.equal(appendMarkdown('Body', '/images/photo(1.jpg'), 'Body\n\n![](</images/photo(1.jpg>)\n');
+});

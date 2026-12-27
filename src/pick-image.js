@@ -55,7 +55,10 @@ function urlFromImagesDir(imagesDir, year, month, filename) {
 }
 
 function appendMarkdown(content, urlPath) {
-	return `${content.trimEnd()}\n\n![](${urlPath})\n`;
+	// Markdown needs <...> around a destination containing spaces or parentheses.
+	const dest = /[\s()]/.test(urlPath) ? `<${urlPath}>` : urlPath;
+
+	return `${content.trimEnd()}\n\n![](${dest})\n`;
 }
 
 function cleanItem(raw) {
