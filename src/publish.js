@@ -147,7 +147,8 @@ function removeKey(fm, key) {
 function ensurePlaceholderList(fm, key) {
 	const ek = escapeRegex(key);
 
-	if (new RegExp(`^${ek}\\s*:\\s*\\n(?:\\s*-\\s*.*\\n)+`, 'm').test(fm)) return fm;
+	// Any existing form (block, inline or scalar) counts; a second key would be invalid YAML.
+	if (new RegExp(`^${ek}[ \\t]*:`, 'm').test(fm)) return fm;
 
 	return fm.trimEnd() + (fm.trim() ? '\n' : '') + `${key}:\n  -\n`;
 }
@@ -215,7 +216,7 @@ function extractListValues(fm, key) {
 	const scalar = getScalarValue(fm, key);
 
 	if (scalar) {
-		return scalar.split(',').map(stripQuotes).filter((v) => v);
+		return scalar.replace(/^\[|\]$/g, '').split(',').map(stripQuotes).filter((v) => v);
 	}
 
 	return [];

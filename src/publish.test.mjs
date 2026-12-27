@@ -688,3 +688,19 @@ test('processContent: notes off — bare categories: key throws category error',
 		/at least one category/,
 	);
 });
+
+test('extractListValues: reads inline lists', () => {
+	assert.deepEqual(extractListValues('tags: [a, "b c"]\n', 'tags'), ['a', 'b c']);
+	assert.deepEqual(extractListValues('tags: []\n', 'tags'), []);
+});
+
+test('processContent: publishes inline and scalar categories and tags unchanged', () => {
+	for (const [categories, tags] of [['[Technology]', '[a, b]'], ['Technology', 'a']]) {
+		const draft = `---\ntitle: "x"\ncategories: ${categories}\ntags: ${tags}\n---\n\nbody\n`;
+		const { updated } = processContent(draft, 'now', 'x', '2026-01-01T00:00:00-06:00', '', 'x');
+
+		assert.equal(updated.match(/^categories:/gm).length, 1);
+		assert.equal(updated.match(/^tags:/gm).length, 1);
+		assert.ok(updated.includes(`categories: ${categories}\ntags: ${tags}\n`));
+	}
+});
