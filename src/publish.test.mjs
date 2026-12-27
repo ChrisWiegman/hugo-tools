@@ -712,3 +712,7 @@ test('processContent: publishes CRLF drafts and keeps their line endings', () =>
 
 	assert.equal(updated, processContent(draft, ...args).updated.replace(/\n/g, '\r\n'));
 });
+
+test('slugify: transliterates accented letters', () => {
+	assert.equal(slugify('Café Résumé'), 'cafe-resume');
+});

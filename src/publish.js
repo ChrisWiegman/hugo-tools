@@ -183,6 +183,8 @@ function titleFromBasename(b) {
 
 function slugify(s) {
 	s = s.trim().toLowerCase()
+		.normalize('NFKD')
+		.replace(/[\u0300-\u036f]/g, '')
 		.replace(/[\s_]+/g, '-')
 		.replace(/[^a-z0-9-]/g, '')
 		.replace(/-{2,}/g, '-')
