@@ -1358,6 +1358,12 @@ async function main() {
 				);
 			}
 
+			// Nothing to write, e.g. a blocked rename whose title was already updated by an earlier run
+			if (!plan.rename && patched === existingContent) {
+				skippedUnchanged++;
+				continue;
+			}
+
 			if (plan.rename) {
 				// Write to new path, remove old path, clean up empty author dir
 				await fs.mkdir(path.dirname(outPath), { recursive: true });

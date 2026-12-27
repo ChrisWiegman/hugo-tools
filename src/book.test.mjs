@@ -3,7 +3,8 @@ import { test } from 'node:test';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import {
 	isMainModule,
@@ -1744,4 +1745,38 @@ test('reviewToMarkdown: converts bold and italic tags', () => {
 test('reviewToMarkdown: empty input stays empty', () => {
 	assert.equal(reviewToMarkdown(''), '');
 	assert.equal(reviewToMarkdown(undefined), '');
+});
+
+test('import-books: a blocked rename is only written once', async () => {
+	const root = await fs.mkdtemp(path.join(os.tmpdir(), 'book-cli-'));
+	const script = fileURLToPath(new URL('./book.mjs', import.meta.url));
+	const run = () => spawnSync(process.execPath, [script, 'export.csv'], { cwd: root, encoding: 'utf8' }).stdout;
+	const book = (title, id) => toFrontMatter({
+		title,
+		author: 'Jane Doe',
+		rating: 4,
+		finished: ['2026-01-02'],
+		links: { amazon: '', openlibrary: '', goodreads: goodreadsBookUrl(id) },
+		reference: { isbn: '', asin: '' },
+		cover: '',
+	}) + '\n';
+
+	try {
+		const dir = path.join(root, 'content/books/doe-jane');
+
+		await fs.mkdir(dir, { recursive: true });
+		await fs.writeFile(path.join(root, 'hugo.toml'), '');
+		await fs.writeFile(path.join(dir, 'old-title.md'), book('Old Title', '1'));
+		await fs.writeFile(path.join(dir, 'new-title.md'), book('New Title', '2'));
+		await fs.writeFile(
+			path.join(root, 'export.csv'),
+			'Book Id,Title,Author,Author l-f,ISBN,ISBN13,My Rating,Date Read,Date Added,Exclusive Shelf,My Review,Read Count\n' +
+			'1,New Title,Jane Doe,"Doe, Jane",,,4,2026/01/02,2026/01/01,read,,1\n',
+		);
+
+		assert.match(run(), /Books written: +1\n/);
+		assert.match(run(), /Books written: +0\n/);
+	} finally {
+		await fs.rm(root, { recursive: true, force: true });
+	}
 });

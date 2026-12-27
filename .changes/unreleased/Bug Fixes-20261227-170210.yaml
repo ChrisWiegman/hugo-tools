@@ -1,0 +1,3 @@
+kind: Bug Fixes
+body: import-books no longer rewrites a book, and bumps the library page date, on every run when its rename is blocked by an existing file.
+time: 2026-12-27T17:02:10.28096-06:00
