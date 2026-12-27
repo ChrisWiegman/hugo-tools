@@ -8,7 +8,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
-const { urlFromImagesDir, appendMarkdown, insertImage, copyToClipboard, yearMonthIn, moveFile } = require('./pick-image.js');
+const { unquotePath, urlFromImagesDir, appendMarkdown, insertImage, copyToClipboard, yearMonthIn, moveFile } = require('./pick-image.js');
 const SCRIPT = fileURLToPath(new URL('./pick-image.js', import.meta.url));
 
 // ---------------------------------------------------------------------------
@@ -290,4 +290,13 @@ test('pick-image: a missing content file leaves the image where it was', () => {
 	} finally {
 		fs.rmSync(root, { recursive: true, force: true });
 	}
+});
+
+test('unquotePath: strips quotes and spaces left by dragging a file into a terminal', () => {
+	const missing = () => false;
+
+	assert.equal(unquotePath('\'/a/photo one.jpg\' ', missing), '/a/photo one.jpg');
+	assert.equal(unquotePath('"/a/b.jpg"', missing), '/a/b.jpg');
+	assert.equal(unquotePath('/a/b.jpg ', missing), '/a/b.jpg');
+	assert.equal(unquotePath('\'odd\'', () => true), '\'odd\'');
 });

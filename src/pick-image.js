@@ -35,6 +35,19 @@ function moveFile(src, dest, fsImpl = fs) {
 	}
 }
 
+/**
+ * Dragging a file into a terminal prompt can leave quotes around the path and a
+ * trailing space. Strip them unless a file really has that name.
+ */
+function unquotePath(arg, exists = fs.existsSync) {
+	if (exists(arg)) return arg;
+
+	const trimmed = arg.trim();
+	const m = trimmed.match(/^(['"])(.*)\1$/);
+
+	return m ? m[2] : trimmed;
+}
+
 function urlFromImagesDir(imagesDir, year, month, filename) {
 	const urlBase = imagesDir.replace(/^assets\//, '');
 
@@ -150,7 +163,7 @@ if (require.main === module) {
 		process.exit(1);
 	}
 
-	const imageFile = path.resolve(args[0]);
+	const imageFile = path.resolve(unquotePath(args[0]));
 	const contentFile = args[1] ? path.resolve(args[1]) : null;
 
 	if (!fs.existsSync(imageFile)) {
@@ -206,4 +219,4 @@ if (require.main === module) {
 	console.log(`Updated: ${path.relative(process.cwd(), contentFile)}`);
 }
 
-module.exports = { urlFromImagesDir, appendMarkdown, insertImage, copyToClipboard, yearMonthIn, moveFile };
+module.exports = { unquotePath, urlFromImagesDir, appendMarkdown, insertImage, copyToClipboard, yearMonthIn, moveFile };
