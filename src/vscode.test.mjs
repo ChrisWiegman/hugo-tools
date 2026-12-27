@@ -25,3 +25,17 @@ test('package.json: every bin has a hugo- prefixed alias pointing at the same sc
 		assert.equal(pkg.bin[`hugo-${name}`], file, name);
 	}
 });
+
+test('vscode TASKS: commands avoid bash-only read -p, which fails in zsh', () => {
+	for (const { label, command } of TASKS.tasks) {
+		assert.doesNotMatch(command, /\bread\s+-p/, label);
+	}
+});
+
+test('vscode TASKS: every ${input:...} reference is defined', () => {
+	const ids = TASKS.inputs.map((i) => i.id);
+
+	for (const { command } of TASKS.tasks) {
+		for (const [, id] of command.matchAll(/\$\{input:(\w+)\}/g)) assert.ok(ids.includes(id), id);
+	}
+});

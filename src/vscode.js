@@ -46,17 +46,24 @@ const TASKS = {
 		{
 			'label': 'Publish Draft (later)',
 			'type': 'shell',
-			'command': 'read -p "Publish date (YYYY-MM-DD): " d; output=$(npx --no hugo-publish "${relativeFile}" later "$d"); echo "$output"; newFile=$(echo "$output" | grep -oE \'content/[^ ]+\\.md\'); [ -n "$newFile" ] && code -r "${workspaceFolder}/$newFile"',
+			'command': 'output=$(npx --no hugo-publish "${relativeFile}" later "${input:publishDate}"); echo "$output"; newFile=$(echo "$output" | grep -oE \'content/[^ ]+\\.md\'); [ -n "$newFile" ] && code -r "${workspaceFolder}/$newFile"',
 			'problemMatcher': [],
 		},
 		{
 			'label': 'Pick Image',
 			'type': 'shell',
-			'command': 'read -p \'Image path: \' img; npx --no hugo-pick-image "$img" "${relativeFile}"',
+			'command': 'printf "Image path: "; read img; npx --no hugo-pick-image "$img" "${relativeFile}"',
 			'problemMatcher': [],
 			'presentation': {
 				'focus': true,
 			},
+		},
+	],
+	'inputs': [
+		{
+			'id': 'publishDate',
+			'type': 'promptString',
+			'description': 'Publish date (YYYY-MM-DD)',
 		},
 	],
 };
