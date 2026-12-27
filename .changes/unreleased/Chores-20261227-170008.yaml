@@ -1,3 +1,0 @@
-kind: Chores
-body: Update all npm dependencies, including transitive ones, to their latest compatible versions.
-time: 2026-12-27T17:00:08.590991-06:00

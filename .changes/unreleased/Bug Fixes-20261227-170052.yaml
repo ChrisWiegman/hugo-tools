@@ -1,3 +1,0 @@
-kind: Bug Fixes
-body: Fixed publish garbling titles that contain $$, $& or similar sequences.
-time: 2026-12-27T17:00:52.374857-06:00

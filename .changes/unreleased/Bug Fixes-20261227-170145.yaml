@@ -1,3 +1,0 @@
-kind: Bug Fixes
-body: Fixed the generated Publish Draft (later) and Pick Image VS Code tasks failing in zsh, the macOS default shell. Delete .vscode/tasks.json and run hugo-vscode to regenerate it.
-time: 2026-12-27T17:01:45.254716-06:00

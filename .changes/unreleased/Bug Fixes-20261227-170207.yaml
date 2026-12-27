@@ -1,3 +1,0 @@
-kind: Bug Fixes
-body: Fixed pick-image writing a broken Markdown image when the filename contains spaces or parentheses.
-time: 2026-12-27T17:02:07.717564-06:00

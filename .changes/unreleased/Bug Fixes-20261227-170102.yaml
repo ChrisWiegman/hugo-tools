@@ -1,3 +1,0 @@
-kind: Bug Fixes
-body: publish now converts accented letters in filenames to plain ones (Café becomes cafe, not caf), matching import-books.
-time: 2026-12-27T17:01:02.098421-06:00

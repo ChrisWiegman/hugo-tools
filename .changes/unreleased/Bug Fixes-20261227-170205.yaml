@@ -1,3 +1,0 @@
-kind: Bug Fixes
-body: pick-image now accepts paths with the surrounding quotes and trailing space that dragging a file into a terminal prompt adds, as the Pick Image VS Code task suggests doing.
-time: 2026-12-27T17:02:05.269163-06:00
