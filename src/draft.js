@@ -16,8 +16,7 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 const config = require('./config');
 
-function timestampFilename() {
-	const now = new Date();
+function timestampFilename(now = new Date()) {
 	const parts = new Intl.DateTimeFormat('en-CA', {
 		timeZone: config.timezone,
 		year: 'numeric',
@@ -53,15 +52,27 @@ function buildArchetype() {
 	].join('\n');
 }
 
+/** Writes a draft that never takes the place of another one started in the same second. */
+function createDraft(draftsDir, now = new Date()) {
+	fs.mkdirSync(draftsDir, { recursive: true });
+
+	for (let i = 0; ; i++) {
+		const destPath = path.join(draftsDir, `${timestampFilename(new Date(now.getTime() + i * 1000))}.md`);
+
+		try {
+			fs.writeFileSync(destPath, buildArchetype(), { encoding: 'utf8', flag: 'wx' });
+
+			return destPath;
+		} catch (err) {
+			if (err.code !== 'EEXIST') throw err;
+		}
+	}
+}
+
 function main() {
 	config.requireHugoSite();
 
-	const stamp = timestampFilename();
-	const draftsDir = path.join(process.cwd(), config.draftsDir);
-	const destPath = path.join(draftsDir, `${stamp}.md`);
-
-	fs.mkdirSync(draftsDir, { recursive: true });
-	fs.writeFileSync(destPath, buildArchetype(), 'utf8');
+	const destPath = createDraft(path.join(process.cwd(), config.draftsDir));
 
 	console.log(destPath);
 
@@ -76,4 +87,4 @@ if (require.main === module) {
 	main();
 }
 
-module.exports = { buildArchetype, timestampFilename };
+module.exports = { buildArchetype, createDraft, timestampFilename };

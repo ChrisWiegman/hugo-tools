@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict';
+import { mkdtempSync, readdirSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { test } from 'node:test';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { buildArchetype, timestampFilename } = require('./draft.js');
+const { buildArchetype, createDraft, timestampFilename } = require('./draft.js');
 
 // ---------------------------------------------------------------------------
 // buildArchetype
@@ -79,4 +82,16 @@ test('timestampFilename: time portion is a plausible time', () => {
 	assert.ok(hour >= 0 && hour <= 23);
 	assert.ok(minute >= 0 && minute <= 59);
 	assert.ok(second >= 0 && second <= 59);
+});
+
+test('createDraft: keeps both drafts started in the same second', () => {
+	const dir = mkdtempSync(join(tmpdir(), 'hugo-draft-'));
+	const now = new Date('2026-12-31T23:59:59-06:00');
+
+	try {
+		assert.notEqual(createDraft(dir, now), createDraft(dir, now));
+		assert.equal(readdirSync(dir).length, 2);
+	} finally {
+		rmSync(dir, { recursive: true, force: true });
+	}
 });
