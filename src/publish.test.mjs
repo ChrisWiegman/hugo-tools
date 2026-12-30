@@ -149,6 +149,39 @@ for (const [title, name] of JSON.parse(readFileSync(new URL('./fixtures/names.js
 	});
 }
 
+const shared = (name) => JSON.parse(readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8'));
+const { morning, notDays, empty } = shared('dates.json');
+
+test('chicagoAt8AM: gives the same dates as Hugo Manager', () => {
+	for (const [day, written] of morning) assert.equal(chicagoAt8AM(day), written);
+});
+
+test('isValidDateString: refuses the same text as Hugo Manager', () => {
+	for (const day of notDays) assert.equal(isValidDateString(day), false, day);
+});
+
+test('extractListValues: reads the same placeholders as nothing as Hugo Manager', () => {
+	for (const fm of empty) assert.deepEqual(extractListValues(fm, 'tags'), [], fm);
+});
+
+for (const { about, day, draft, file, fields, body } of shared('drafts.json')) {
+	test(`processContent: ${about}`, () => {
+		const { slug, updated } = processContent(draft, 'later', 'x', '', chicagoAt8AM(day), 'content/drafts/x.md', { notes: false });
+		const { fm, body: written } = splitFrontMatter(updated.replace(/\r\n/g, '\n'));
+
+		assert.equal(`${day.slice(0, 4)}/${day.slice(5)}-${slug}.md`, file);
+		assert.equal(getScalarValue(fm, 'draft'), 'false');
+		assert.equal(parseTitleFromFm(fm), fields.title);
+		assert.equal(getScalarValue(fm, 'date'), fields.date);
+		assert.equal(stripQuotes(getScalarValue(fm, 'description') ?? ''), fields.description[0] ?? '');
+
+		for (const name of ['images', 'categories', 'tags']) assert.deepEqual(extractListValues(fm, name), fields[name], name);
+
+		assert.equal(written, body.replace(/\r\n/g, '\n'));
+		assert.equal(updated.includes('\r\n'), draft.includes('\r\n'));
+	});
+}
+
 test('slugify: falls back to "post" for empty string', () => {
 	assert.equal(slugify(''), 'post');
 });

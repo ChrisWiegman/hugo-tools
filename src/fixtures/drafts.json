@@ -1,0 +1,26 @@
+[
+	{
+		"about": "Placeholders of the archetype stay empty",
+		"day": "2027-01-04",
+		"draft": "---\ntitle: \"How I Work in 2027\"\ndescription: \"\"\ndraft: true\nimages:\n  -\ncategories:\n  - Technology\ntags:\n  - Tools\n  -\n---\n\nFirst paragraph.\n\n---\n\nAfter a line.\n",
+		"file": "2027/01-04-how-i-work-in-2027.md",
+		"fields": { "title": "How I Work in 2027", "date": "2027-01-04T08:00:00-06:00", "description": [], "images": [], "categories": ["Technology"], "tags": ["Tools"] },
+		"body": "First paragraph.\n\n---\n\nAfter a line.\n"
+	},
+	{
+		"about": "A pencilled-in day is replaced, across the new year and the clock change",
+		"day": "2027-07-05",
+		"draft": "---\ntitle: 'It''s Summer'\ndate: 2026-12-30T08:00:00-06:00\ndescription: \"Warm: very\"\ndraft: true\nimages: [/images/a.jpg]\ncategories: [Technology]\ntags: [\"C#\", 'Q&A']\n---\nText\n",
+		"file": "2027/07-05-its-summer.md",
+		"fields": { "title": "It's Summer", "date": "2027-07-05T08:00:00-05:00", "description": ["Warm: very"], "images": ["/images/a.jpg"], "categories": ["Technology"], "tags": ["C#", "Q&A"] },
+		"body": "Text\n"
+	},
+	{
+		"about": "Windows line endings stay",
+		"day": "2028-02-29",
+		"draft": "---\r\ntitle: \"Leap / Day\"\r\ndraft: true\r\ncategories:\r\n  - Technology\r\ntags:\r\n  - Tools\r\n---\r\n\r\nText\r\n",
+		"file": "2028/02-29-leap-day.md",
+		"fields": { "title": "Leap / Day", "date": "2028-02-29T08:00:00-06:00", "description": [], "images": [], "categories": ["Technology"], "tags": ["Tools"] },
+		"body": "Text\r\n"
+	}
+]
