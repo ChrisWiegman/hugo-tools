@@ -28,6 +28,7 @@
   "files": [
     "src/",
     "!src/*.test.mjs",
+    "!src/fixtures/",
     "CHANGELOG.md"
   ],
   "bin": {

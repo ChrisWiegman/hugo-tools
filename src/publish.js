@@ -185,8 +185,8 @@ function slugify(s) {
 	s = s.trim().toLowerCase()
 		.normalize('NFKD')
 		.replace(/[\u0300-\u036f]/g, '')
-		.replace(/[\s_]+/g, '-')
-		.replace(/[^a-z0-9-]/g, '')
+		.replace(/[\s_/]+/g, '-')
+		.replace(/[^\p{L}\p{N}-]/gu, '')
 		.replace(/-{2,}/g, '-')
 		.replace(/^-+|-+$/g, '');
 	return s || 'post';
@@ -496,7 +496,7 @@ async function main() {
 	}
 
 	fs.mkdirSync(destDir, { recursive: true });
-	fs.writeFileSync(destPath, updated, 'utf8');
+	fs.writeFileSync(destPath, updated, { encoding: 'utf8', flag: 'wx' });
 	fs.unlinkSync(draftPath);
 
 	console.log('Published:');

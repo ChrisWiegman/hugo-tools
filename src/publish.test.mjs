@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { createRequire } from 'node:module';
 
@@ -140,6 +141,13 @@ test('slugify: strips special characters', () => {
 test('slugify: collapses multiple hyphens', () => {
 	assert.equal(slugify('a--b---c'), 'a-b-c');
 });
+
+// The same examples are in Hugo Manager, so both give a post the same file name.
+for (const [title, name] of JSON.parse(readFileSync(new URL('./fixtures/names.json', import.meta.url), 'utf8'))) {
+	test(`slugify: ${title}`, () => {
+		assert.equal(slugify(title), name);
+	});
+}
 
 test('slugify: falls back to "post" for empty string', () => {
 	assert.equal(slugify(''), 'post');
