@@ -283,6 +283,8 @@ hugo-pick-image ~/Downloads/photo.jpg content/drafts/my-post.md
 hugo-pick-image ~/Downloads/photo.jpg
 ```
 
+**In VS Code,** [Hugo Image Importer](https://marketplace.visualstudio.com/items?itemName=ChrisWiegman.vscode-hugo-image-importer) does the same when you drag an image into a page. It copies the original instead of moving it, and picks a free name such as `photo-1.jpg` when the name is taken.
+
 Clipboard support: macOS (`pbcopy`), Windows (`clip`), Linux (`xclip`, `xsel`, or `wl-copy`, whichever is available).
 
 ---
