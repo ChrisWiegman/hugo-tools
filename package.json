@@ -1,6 +1,6 @@
 {
   "name": "@chriswiegman/hugo-tools",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "description": "A set of tools to make blogging easier with Hugo.",
   "keywords": [
     "hugo",
