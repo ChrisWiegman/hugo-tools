@@ -184,11 +184,13 @@ function titleFromBasename(b) {
 function slugify(s) {
 	s = s.trim().toLowerCase()
 		.normalize('NFKD')
-		.replace(/[\u0300-\u036f]/g, '')
+		// Latin letters lose their accents. Elsewhere a mark can make another letter, so only stray ones and those of emoji go
+		.replace(/(?<=\p{Script=Latin})\p{M}+|(?<![\p{L}\p{M}])\p{M}+|[\p{Variation_Selector}\p{Me}]/gu, '')
 		.replace(/[\s_/]+/g, '-')
-		.replace(/[^\p{L}\p{N}-]/gu, '')
+		.replace(/[^\p{L}\p{N}\p{M}-]/gu, '')
 		.replace(/-{2,}/g, '-')
-		.replace(/^-+|-+$/g, '');
+		.replace(/^-+|-+$/g, '')
+		.normalize('NFC');
 	return s || 'post';
 }
 
